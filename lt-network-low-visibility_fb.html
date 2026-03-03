@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Social Circle</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#f0f2f5;--surface:#ffffff;--surface2:#f0f2f5;
+    --border:#ced0d4;--border2:#ccd0d4;
+    --text:#050505;--muted:#65676b;--muted2:#8a8d91;--accent:#1877f2;
+  }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh; }
+  .app { max-width:1100px;margin:0 auto;padding:48px 28px; }
+  .logo { font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;letter-spacing:0.22em;color:var(--muted2);text-transform:uppercase;margin-bottom:10px; }
+  .logo span { color:var(--accent); }
+  h1 { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:clamp(28px,4.5vw,48px);font-weight:700;letter-spacing:-0.01em;margin-bottom:8px; }
+  .sub { font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted2);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:32px; }
+  .card { background:var(--surface);border:1.5px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.05); }
+  .card-header { padding:18px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--surface2); }
+  .card-title { font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase; }
+  .card-meta { font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:11px;color:var(--muted); }
+  .card-meta b { color:var(--text); }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── Map panel — identical to high ── */
+  .map-panel { border-bottom:1px solid var(--border);background:#f0f2f5;overflow:hidden;position:relative; }
+  .map-panel-header { padding:12px 20px;border-bottom:1px solid var(--border);background:var(--surface2); }
+  .map-panel-title { font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted); }
+  #networkSvg { width:100%;display:block; }
+  .tooltip { position:absolute;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;color:var(--text);pointer-events:none;opacity:0;transition:opacity 0.15s;z-index:100;line-height:1.6;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+
+  /* ── Connection list — identical to high ── */
+  .conn-list { list-style:none; }
+  .conn-item { display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);animation:fadeUp 0.4s both;transition:background 0.15s; }
+  .conn-item:last-child { border-bottom:none; }
+  .conn-item:hover { background:var(--surface2); }
+  .avatar { width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace; }
+  .conn-name { font-size:15px;font-weight:500; }
+  .conn-handle { font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted);margin-top:2px; }
+
+  /* ── Badges removed in this LOW condition version ── */
+
+  .desc-box { margin-top:28px;padding:22px 26px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.8;color:var(--muted);box-shadow:0 1px 6px rgba(0,0,0,0.04); }
+  .desc-box strong { color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;display:block;margin-bottom:8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="logo"><span>◆</span> SocialGraph</div>
+  <h1>Your Social Circle</h1>
+  <div class="sub">Connections · 12 people</div>
+  <div class="card" style="position:relative">
+    <div class="card-header">
+      <span class="card-title">Connections</span>
+      <span class="card-meta"><b>12</b> people</span>
+    </div>
+    <div class="map-panel">
+      <div class="map-panel-header"><span class="map-panel-title">Connections map</span></div>
+      <svg id="networkSvg" height="340"></svg>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+    <ul class="conn-list" id="connList"></ul>
+  </div>
+  <div class="desc-box">
+    <strong>Your Social Circle</strong>
+    Browse your connections below. The map above shows how people in your circle are linked to one another and to you.
+  </div>
+</div>
+<script>
+const people = [
+  { name:"Clara Whitfield",  handle:"@claraw",  initials:"CW", color:"#8B5E3C", mutual:8,  steps:1, reach:420,  cluster:"A" },
+  { name:"Marco Bellini",    handle:"@marcob",  initials:"MB", color:"#2d6a4f", mutual:5,  steps:1, reach:310,  cluster:"B" },
+  { name:"Priya Nair",       handle:"@priyan",  initials:"PN", color:"#b5451b", mutual:9,  steps:1, reach:510,  cluster:"A" },
+  { name:"Tom Fletcher",     handle:"@tomf",    initials:"TF", color:"#4a6fa5", mutual:3,  steps:2, reach:140,  cluster:"C" },
+  { name:"Amara Osei",       handle:"@amarao",  initials:"AO", color:"#7b5ea7", mutual:2,  steps:2, reach:95,   cluster:"D" },
+  { name:"Jonas Becker",     handle:"@jonasb",  initials:"JB", color:"#2d6a4f", mutual:4,  steps:1, reach:230,  cluster:"B" },
+  { name:"Lily Chen",        handle:"@lilyc",   initials:"LC", color:"#8B5E3C", mutual:10, steps:1, reach:640,  cluster:"A" },
+  { name:"Rafael Santos",    handle:"@rafaels", initials:"RS", color:"#4a6fa5", mutual:3,  steps:2, reach:120,  cluster:"C" },
+  { name:"Nour Al-Rashid",   handle:"@noura",   initials:"NR", color:"#7b5ea7", mutual:1,  steps:3, reach:55,   cluster:"D" },
+  { name:"Isla MacGregor",   handle:"@islaM",   initials:"IM", color:"#2d6a4f", mutual:6,  steps:1, reach:370,  cluster:"B" },
+  { name:"Sven Eriksson",    handle:"@svene",   initials:"SE", color:"#4a6fa5", mutual:2,  steps:3, reach:70,   cluster:"C" },
+  { name:"Yemi Adeyemi",     handle:"@yemia",   initials:"YA", color:"#8B5E3C", mutual:7,  steps:1, reach:580,  cluster:"A" },
+];
+
+/* List */
+const list = document.getElementById('connList');
+people.forEach((p, i) => {
+  const li = document.createElement('li');
+  li.className = 'conn-item'; li.style.animationDelay = (i*30)+'ms';
+  li.innerHTML =
+    `<div class="avatar" style="background:${p.color}18;color:${p.color}">${p.initials}</div>
+     <div><div class="conn-name">${p.name}</div><div class="conn-handle">${p.handle}</div></div>`;
+  list.appendChild(li);
+});
+
+/* Graph — identical rendering to high condition */
+function drawGraph() {
+  const svg = document.getElementById('networkSvg');
+  const W = svg.parentElement.offsetWidth, H = 340;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const cx = W/2, cy = H/2, R = Math.min(W,H)*0.35;
+  const clusterColors = {A:'#8B5E3C', B:'#2d6a4f', C:'#4a6fa5', D:'#7b5ea7'};
+  const positions = people.map((p,i) => {
+    const a = (i/people.length)*Math.PI*2 - Math.PI/2;
+    return { x: cx + Math.cos(a)*R, y: cy + Math.sin(a)*R };
+  });
+  let html = '';
+  /* Cluster hulls — removed in LOW condition */
+  /* Hub → node edges — uniform style, no step encoding */
+  people.forEach((p,i) => {
+    html += `<line x1="${cx}" y1="${cy}" x2="${positions[i].x}" y2="${positions[i].y}" stroke="${p.color}" stroke-width="1" stroke-opacity="0.2"/>`;
+  });
+  /* Propagation arrows — removed in LOW condition */
+  /* Intra-cluster edges — removed in LOW condition */
+  /* Nodes — constant radius, per-person color retained */
+  people.forEach((p,i) => {
+    const pos = positions[i], r = 10;
+    html += `<circle cx="${pos.x}" cy="${pos.y}" r="${r}" fill="${p.color}" fill-opacity="0.15" stroke="${p.color}" stroke-width="1.5" style="cursor:pointer" data-i="${i}"/>`;
+    html += `<text x="${pos.x}" y="${pos.y+4}" text-anchor="middle" font-family="SFMono-Regular,Consolas,Liberation Mono,Courier,monospace" font-size="8" fill="${p.color}" font-weight="500">${p.initials}</text>`;
+  });
+  /* YOU node — same as high */
+  html += `<circle cx="${cx}" cy="${cy}" r="26" fill="#fff" stroke="#ced0d4" stroke-width="2"/>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="26" fill="none" stroke="#2d6a4f" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.4"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="12s" repeatCount="indefinite"/></circle>`;
+  html += `<text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="SFMono-Regular,Consolas,Liberation Mono,Courier,monospace" font-size="9" fill="#65676b">YOU</text>`;
+  svg.innerHTML = html;
+  const tooltip = document.getElementById('tooltip');
+  svg.querySelectorAll('circle[data-i]').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      tooltip.innerHTML = `<b>${people[+el.dataset.i].name}</b>`;
+      tooltip.style.opacity = '1';
+    });
+    el.addEventListener('mousemove', e => {
+      const rect = svg.parentElement.getBoundingClientRect();
+      tooltip.style.left=(e.clientX-rect.left+12)+'px';
+      tooltip.style.top=(e.clientY-rect.top-10)+'px';
+    });
+    el.addEventListener('mouseleave', () => { tooltip.style.opacity='0'; });
+  });
+}
+drawGraph();
+</script>
+</body>
+</html>

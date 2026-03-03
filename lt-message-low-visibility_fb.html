@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Messages</title>
+<style>
+  /* Facebook-style system fonts — no external import needed */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f0f2f5;--surface:#ffffff;--surface2:#f0f2f5;
+    --border:#ced0d4;--border2:#ccd0d4;
+    --text:#050505;--muted:#65676b;--muted2:#8a8d91;--accent:#1877f2;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  .app{max-width:680px;margin:0 auto;padding:48px 28px}
+  .logo{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;letter-spacing:0.22em;color:var(--muted2);text-transform:uppercase;margin-bottom:10px}
+  .logo span{color:var(--accent)}
+  h1{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:clamp(28px,4.5vw,48px);font-weight:700;letter-spacing:-0.01em;margin-bottom:8px}
+  .sub{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted2);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:32px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── Post card — identical to high ── */
+  .post{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:14px;animation:fadeUp 0.4s both;box-shadow:0 1px 6px rgba(0,0,0,0.04)}
+  .post-header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+  .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;flex-shrink:0}
+  .post-author{font-size:14px;font-weight:500}
+  .post-handle{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted);margin-top:1px}
+  .post-time{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:9px;color:var(--muted);margin-left:auto}
+  .post-body{padding:0 16px 12px;font-size:14px;line-height:1.65;color:var(--text)}
+
+  /* ── Trace bar — same structure as high; values replaced with — ── */
+  .trace-bar{border-top:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface2)}
+  .trace-item{display:inline-flex;align-items:center;gap:4px;font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:9px;color:var(--muted);white-space:nowrap}
+  .trace-val{color:var(--text);font-weight:500}   /* LOW: same style, value is — */
+  .trace-icon{opacity:0.55}
+  .trace-icon-dim{opacity:0.2;filter:grayscale(1)}
+
+  /* ── Reply thread — identical to high ── */
+  .thread-section{border-top:1px solid var(--border);background:var(--surface2);padding:10px 16px;display:flex;flex-direction:column;gap:8px}
+  .reply{display:flex;gap:8px;align-items:flex-start}
+  .reply-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;flex-shrink:0;margin-top:1px}
+  .reply-body{font-size:12px;line-height:1.55;color:var(--text);flex:1}
+  .reply-author{font-weight:500;margin-right:5px}
+  .reply-hidden{font-style:italic;color:var(--muted)}
+  .reply-more{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:9px;color:var(--muted);padding-top:2px}
+
+  /* ── Action bar — same structure as high; counts replaced with — ── */
+  .action-bar{border-top:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:2px}
+  .action-btn{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted);cursor:pointer;border:none;background:none;transition:background 0.15s;white-space:nowrap}
+  .action-btn:hover{background:var(--surface2)}
+  .action-count{font-weight:500;color:var(--text)}  /* LOW: same style, value is — */
+
+  .desc-box{margin-top:28px;padding:22px 26px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.8;color:var(--muted);box-shadow:0 1px 6px rgba(0,0,0,0.04)}
+  .desc-box strong{color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;display:block;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="logo"><span>◆</span> SocialGraph</div>
+  <h1>Messages</h1>
+  <div class="sub">Your posts</div>
+  <div id="feed"></div>
+  <div class="desc-box">
+    <strong>Messages</strong>
+    Your recent posts.
+  </div>
+</div>
+<script>
+const posts = [
+  {
+    author:"Your Name", handle:"@yourname", initials:"YN", color:"#2d6a4f", time:"3h ago",
+    text:"Day 3 of the Pennine Way — crossed into Northumberland this morning. The moorland up here is utterly wild, totally empty. Worth every blister. 🥾",
+    replies:[
+      { author:"Isla MacGregor", initials:"IM", color:"#2d6a4f", text:"Incredible — the Cheviot section is next level. Keep going!" },
+      { author:"Priya Nair",     initials:"PN", color:"#b5451b", text:"Following every update. The photos are stunning." }
+    ],
+    moreReplies:2
+  },
+  {
+    author:"Your Name", handle:"@yourname", initials:"YN", color:"#2d6a4f", time:"2d ago",
+    text:"Peak District yesterday — 22km loop from Edale over Kinder Scout. Low cloud the whole way but the plateau feels like a different world. Highly recommend going midweek. 🌫️",
+    replies:[
+      { author:"Marco Bellini", initials:"MB", color:"#2d6a4f", text:"Did you take the Grindsbrook Clough path up? Best ascent on Kinder." },
+      { author:"Tom Fletcher",  initials:"TF", color:"#4a6fa5", text:"Midweek tip noted — the weekend crowds up there are something else." }
+    ],
+    moreReplies:1
+  },
+];
+
+const feed = document.getElementById('feed');
+posts.forEach((p, pi) => {
+  const el = document.createElement('div');
+  el.className = 'post'; el.style.animationDelay = (pi*70)+'ms';
+  const repliesHtml = p.replies.map(r =>
+    `<div class="reply">
+      <div class="reply-av" style="background:${r.color}18;color:${r.color}">${r.initials}</div>
+      <div class="reply-body"><span class="reply-author">${r.author}</span>${r.text}</div>
+    </div>`).join('');
+  const moreHtml = p.moreReplies > 0
+    ? `<div class="reply-more">↳ ${p.moreReplies} more repl${p.moreReplies===1?'y':'ies'}</div>` : '';
+  el.innerHTML = `
+    <div class="post-header">
+      <div class="avatar" style="background:${p.color}18;color:${p.color}">${p.initials}</div>
+      <div><div class="post-author">${p.author}</div><div class="post-handle">${p.handle}</div></div>
+      <div class="post-time">${p.time}</div>
+    </div>
+    <div class="post-body">${p.text}</div>
+    <div class="trace-bar">
+      <span class="trace-item"><span class="trace-icon-dim">👁</span> <span class="trace-val">—</span> views</span>
+      <span class="trace-item"><span class="trace-icon-dim">↺</span> <span class="trace-val">—</span> reposts</span>
+      <span class="trace-item"><span class="trace-icon-dim">↗</span> <span class="trace-val">—</span> shares</span>
+      <span class="trace-item"><span class="trace-icon-dim">📊</span> <span class="trace-val">—</span> impressions</span>
+    </div>
+    <div class="thread-section">${repliesHtml}${moreHtml}</div>
+    <div class="action-bar">
+      <button class="action-btn">♡ <span class="action-count">—</span></button>
+      <button class="action-btn">💬 <span class="action-count">—</span></button>
+      <button class="action-btn">↺ <span class="action-count">—</span></button>
+      <button class="action-btn">↗ Share</button>
+    </div>`;
+  feed.appendChild(el);
+});
+</script>
+</body>
+</html>

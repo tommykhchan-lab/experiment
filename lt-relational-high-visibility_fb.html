@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Relationships</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f0f2f5;--surface:#ffffff;--surface2:#f0f2f5;
+    --border:#ced0d4;--border2:#ccd0d4;
+    --text:#050505;--muted:#65676b;--muted2:#8a8d91;--accent:#1877f2;
+    /* Relationship-type palette — used consistently in map and badges */
+    --c-friend:      #8B5E3C;
+    --c-colleague:   #2d6a4f;
+    --c-neighbour:   #4a6fa5;
+    --c-acquaintance:#7b5ea7;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  .app{max-width:720px;margin:0 auto;padding:48px 28px}
+  .logo{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;letter-spacing:0.22em;color:var(--muted2);text-transform:uppercase;margin-bottom:10px}
+  .logo span{color:var(--accent)}
+  h1{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:clamp(28px,4.5vw,48px);font-weight:700;letter-spacing:-0.01em;margin-bottom:8px}
+  .sub{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted2);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:32px}
+
+  /* ── Card ── */
+  .card{background:var(--surface);border:1.5px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.05);position:relative}
+  .card-header{padding:18px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--surface2)}
+  .card-title{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase}
+  .card-meta{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:11px;color:var(--muted)}
+  .card-meta b{color:var(--text)}
+
+  /* ── Connection list ── */
+  .conn-list{list-style:none}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .conn-item{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);animation:fadeUp 0.4s both;transition:background 0.15s}
+  .conn-item:last-child{border-bottom:none}
+  .conn-item:hover{background:var(--surface2)}
+  .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace}
+  .conn-name{font-size:15px;font-weight:500}
+  .conn-handle{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted);margin-top:2px}
+  .rel-row{margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rel-key{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);flex-shrink:0}
+
+  /*
+   * Relationship pill — type colour applied as accent on border + text.
+   * Named peers appear before the type label inside the same pill.
+   * min-width removed so pill sizes naturally to its content.
+   */
+  .rel-pill{
+    display:inline-flex;align-items:center;padding:3px 11px;
+    border-radius:100px;font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:9px;
+    letter-spacing:0.05em;border:1px solid;white-space:nowrap;
+    line-height:1.5
+  }
+  .rel-pill.type-friend      {border-color:rgba(139,94,60,0.3); background:rgba(139,94,60,0.06); color:var(--c-friend)}
+  .rel-pill.type-colleague   {border-color:rgba(45,106,79,0.3);  background:rgba(45,106,79,0.06); color:var(--c-colleague)}
+  .rel-pill.type-neighbour   {border-color:rgba(74,111,165,0.3); background:rgba(74,111,165,0.06);color:var(--c-neighbour)}
+  .rel-pill.type-acquaintance{border-color:rgba(123,94,167,0.3); background:rgba(123,94,167,0.06);color:var(--c-acquaintance)}
+  /* Peer names inside pill rendered slightly lighter than the type word */
+  .pill-peers{opacity:0.75;margin-right:3px}
+  .pill-type{font-weight:500}
+
+  .desc-box{margin-top:28px;padding:22px 26px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.8;color:var(--muted);box-shadow:0 1px 6px rgba(0,0,0,0.04)}
+  .desc-box strong{color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;display:block;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="logo"><span>◆</span> SocialGraph</div>
+  <h1>Your Relationships</h1>
+  <div class="sub">Connections · 12 people</div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Connections</span>
+      <span class="card-meta"><b>12</b> people</span>
+    </div>
+
+    <!-- ── Relationship list ── -->
+    <ul class="conn-list" id="connList"></ul>
+  </div>
+
+  <div class="desc-box">
+    <strong>Your Relationships</strong>
+    Each person in your circle is listed below with their relationship category and the others you share that tie with.
+  </div>
+</div>
+<script>
+/* ════════════════════════════════════════════════════════
+   DATA
+   type         → relationship category (used for pill class + map cluster)
+   cluster      → same as type initial, used for map hull grouping
+   mutual/steps/reach → drive node sizing and edge rendering in map
+   ════════════════════════════════════════════════════════ */
+const people = [
+  { name:"Clara Whitfield",  firstName:"Clara",  handle:"@claraw",  initials:"CW", color:"#8B5E3C", type:"Friend",       cluster:"F", mutual:8,  steps:1, reach:420  },
+  { name:"Marco Bellini",    firstName:"Marco",  handle:"@marcob",  initials:"MB", color:"#2d6a4f", type:"Colleague",    cluster:"C", mutual:5,  steps:1, reach:310  },
+  { name:"Priya Nair",       firstName:"Priya",  handle:"@priyan",  initials:"PN", color:"#b5451b", type:"Friend",       cluster:"F", mutual:9,  steps:1, reach:510  },
+  { name:"Tom Fletcher",     firstName:"Tom",    handle:"@tomf",    initials:"TF", color:"#4a6fa5", type:"Neighbour",    cluster:"N", mutual:3,  steps:2, reach:140  },
+  { name:"Amara Osei",       firstName:"Amara",  handle:"@amarao",  initials:"AO", color:"#7b5ea7", type:"Acquaintance", cluster:"A", mutual:2,  steps:2, reach:95   },
+  { name:"Jonas Becker",     firstName:"Jonas",  handle:"@jonasb",  initials:"JB", color:"#2d6a4f", type:"Colleague",    cluster:"C", mutual:4,  steps:1, reach:230  },
+  { name:"Lily Chen",        firstName:"Lily",   handle:"@lilyc",   initials:"LC", color:"#8B5E3C", type:"Friend",       cluster:"F", mutual:10, steps:1, reach:640  },
+  { name:"Rafael Santos",    firstName:"Rafael", handle:"@rafaels", initials:"RS", color:"#4a6fa5", type:"Neighbour",    cluster:"N", mutual:3,  steps:2, reach:120  },
+  { name:"Nour Al-Rashid",   firstName:"Nour",   handle:"@noura",   initials:"NR", color:"#7b5ea7", type:"Acquaintance", cluster:"A", mutual:1,  steps:3, reach:55   },
+  { name:"Isla MacGregor",   firstName:"Isla",   handle:"@islaM",   initials:"IM", color:"#2d6a4f", type:"Colleague",    cluster:"C", mutual:6,  steps:1, reach:370  },
+  { name:"Sven Eriksson",    firstName:"Sven",   handle:"@svene",   initials:"SE", color:"#4a6fa5", type:"Acquaintance", cluster:"A", mutual:2,  steps:3, reach:70   },
+  { name:"Yemi Adeyemi",     firstName:"Yemi",   handle:"@yemia",   initials:"YA", color:"#8B5E3C", type:"Friend",       cluster:"F", mutual:7,  steps:1, reach:580  },
+];
+
+/* ────────────────────────────────────────────
+   Relationship-type config (colour, CSS class)
+   ──────────────────────────────────────────── */
+const typeConfig = {
+  Friend:       { color:"#8B5E3C", cls:"type-friend",       label:"Friends"       },
+  Colleague:    { color:"#2d6a4f", cls:"type-colleague",    label:"Colleagues"    },
+  Neighbour:    { color:"#4a6fa5", cls:"type-neighbour",    label:"Neighbours"    },
+  Acquaintance: { color:"#7b5ea7", cls:"type-acquaintance", label:"Acquaintances" },
+};
+
+/* ────────────────────────────────────────────
+   Build peer-name label for each person's pill.
+   Shows the OTHER people who share the same type, by first name.
+   Format: "Priya, Lily & Yemi" (Oxford-style serial comma + ampersand)
+   ──────────────────────────────────────────── */
+function peerLabel(person) {
+  const peers = people
+    .filter(q => q.type === person.type && q.name !== person.name)
+    .map(q => q.firstName);
+  if (peers.length === 0) return '';
+  if (peers.length === 1) return peers[0];
+  const last = peers.pop();
+  return peers.join(', ') + ' & ' + last;
+}
+
+/* ────────────────────────────────────────────
+   Pill HTML: "[Peers]'s [Type]"
+   e.g. "Priya, Lily & Yemi's Friend"
+   ──────────────────────────────────────────── */
+function pillHTML(person) {
+  const cfg = typeConfig[person.type];
+  const peers = peerLabel(person);
+  const peersSpan = peers
+    ? `<span class="pill-peers">${peers}'s</span> `
+    : '';
+  return `<span class="rel-pill ${cfg.cls}">${peersSpan}<span class="pill-type">${person.type}</span></span>`;
+}
+
+/* ════════════════════════════════════════════
+   RENDER CONNECTION LIST
+   ════════════════════════════════════════════ */
+const list = document.getElementById('connList');
+people.forEach((p, i) => {
+  const li = document.createElement('li');
+  li.className = 'conn-item'; li.style.animationDelay = (i * 35) + 'ms';
+  li.innerHTML =
+    `<div class="avatar" style="background:${p.color}15;color:${p.color}">${p.initials}</div>
+     <div style="flex:1;min-width:0">
+       <div class="conn-name">${p.name}</div>
+       <div class="conn-handle">${p.handle}</div>
+       <div class="rel-row">
+         <span class="rel-key">Relationship</span>
+         ${pillHTML(p)}
+       </div>
+     </div>`;
+  list.appendChild(li);
+});
+
+</script>
+</body>
+</html>

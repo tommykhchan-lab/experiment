@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Relationships</title>
+<style>
+  /* Facebook-style system fonts — no external import needed */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#f0f2f5;--surface:#ffffff;--surface2:#f0f2f5;--border:#ced0d4;--border2:#ccd0d4;--text:#050505;--muted:#65676b;--muted2:#8a8d91;--accent:#1877f2}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  .app{max-width:720px;margin:0 auto;padding:48px 28px}
+  .logo{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;letter-spacing:0.22em;color:var(--muted2);text-transform:uppercase;margin-bottom:10px}
+  .logo span{color:var(--accent)}
+  h1{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:clamp(28px,4.5vw,48px);font-weight:700;letter-spacing:-0.01em;margin-bottom:8px}
+  .sub{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted2);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:32px}
+  .card{background:var(--surface);border:1.5px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.05)}
+  .card-header{padding:18px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--surface2)}
+  .card-title{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase}
+  .card-meta{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:11px;color:var(--muted)}
+  .card-meta b{color:var(--text)}
+  .conn-list{list-style:none}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── Connection item — identical to high ── */
+  .conn-item{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--border);animation:fadeUp 0.4s both;transition:background 0.15s}
+  .conn-item:last-child{border-bottom:none}
+  .conn-item:hover{background:var(--surface2)}
+  .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace}
+  .conn-name{font-size:15px;font-weight:500}
+  .conn-handle{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:10px;color:var(--muted);margin-top:2px}
+  .rel-row{margin-top:5px;display:flex;align-items:center;gap:6px}
+  .rel-key{font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted)}
+  /* Identical pill style to high — only text changes from specific to generic */
+  .rel-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-family:'SFMono-Regular','Consolas','Liberation Mono',Courier,monospace;font-size:9px;letter-spacing:0.06em;border:1px solid var(--border2);background:var(--surface2);color:var(--muted);white-space:nowrap;min-width:80px;justify-content:center}
+
+  .desc-box{margin-top:28px;padding:22px 26px;border:1.5px solid var(--border);border-radius:14px;background:var(--surface);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.8;color:var(--muted);box-shadow:0 1px 6px rgba(0,0,0,0.04)}
+  .desc-box strong{color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;display:block;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="logo"><span>◆</span> SocialGraph</div>
+  <h1>Your Relationships</h1>
+  <div class="sub">Connections · 12 people</div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Connections</span>
+      <span class="card-meta"><b>12</b> people</span>
+    </div>
+    <ul class="conn-list" id="connList"></ul>
+  </div>
+  <div class="desc-box">
+    <strong>Your Relationships</strong>
+    Each person in your circle is listed below with their relationship category.
+  </div>
+</div>
+<script>
+/* LOW: same people, same order — all get generic "Connection" label */
+const people = [
+  { name:"Clara Whitfield",  handle:"@claraw",  initials:"CW", color:"#8B5E3C" },
+  { name:"Marco Bellini",    handle:"@marcob",  initials:"MB", color:"#2d6a4f" },
+  { name:"Priya Nair",       handle:"@priyan",  initials:"PN", color:"#b5451b" },
+  { name:"Tom Fletcher",     handle:"@tomf",    initials:"TF", color:"#4a6fa5" },
+  { name:"Amara Osei",       handle:"@amarao",  initials:"AO", color:"#7b5ea7" },
+  { name:"Jonas Becker",     handle:"@jonasb",  initials:"JB", color:"#2d6a4f" },
+  { name:"Lily Chen",        handle:"@lilyc",   initials:"LC", color:"#8B5E3C" },
+  { name:"Rafael Santos",    handle:"@rafaels", initials:"RS", color:"#4a6fa5" },
+  { name:"Nour Al-Rashid",   handle:"@noura",   initials:"NR", color:"#7b5ea7" },
+  { name:"Isla MacGregor",   handle:"@islaM",   initials:"IM", color:"#2d6a4f" },
+  { name:"Sven Eriksson",    handle:"@svene",   initials:"SE", color:"#4a6fa5" },
+  { name:"Yemi Adeyemi",     handle:"@yemia",   initials:"YA", color:"#8B5E3C" },
+];
+const list = document.getElementById('connList');
+people.forEach((p, i) => {
+  const li = document.createElement('li');
+  li.className = 'conn-item'; li.style.animationDelay=(i*35)+'ms';
+  li.innerHTML =
+    `<div class="avatar" style="background:${p.color}15;color:${p.color}">${p.initials}</div>
+     <div style="flex:1;min-width:0">
+       <div class="conn-name">${p.name}</div>
+       <div class="conn-handle">${p.handle}</div>
+       <div class="rel-row">
+         <span class="rel-key">Relationship</span>
+         <span class="rel-pill">Connection</span>
+       </div>
+     </div>`;
+  list.appendChild(li);
+});
+</script>
+</body>
+</html>
